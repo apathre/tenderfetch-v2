@@ -23,6 +23,7 @@ from bs4 import BeautifulSoup  # noqa: E402
 
 from core.driver import get_driver  # noqa: E402
 
+DUMP_MENU = True
 LINK_HINT = re.compile(
     r"tender|nit\b|rfp|rfs|rfq|bid|eoi|notice|corrigend|\.pdf|page=|pageno|next|›|»|archive|active|"
     r"last\s*\d+\s*days|all tenders|search",
@@ -97,6 +98,19 @@ def probe(driver, url):
                 if el.parent is not None and el.name not in ("a", "button", "li"):
                     el = el.parent
             print(f"  menu '{word}': {str(el)[:500]}")
+    if "--dump-menu" in sys.argv[0:0] or DUMP_MENU:
+        a = soup.find("a", string=re.compile("Closing Date"))
+        ul = a.find_parent("ul") if a else None
+        while ul is not None and ul.find_parent("ul") is not None:
+            ul = ul.find_parent("ul")
+        print(f"  MENU HTML: {str(ul)[:3000] if ul else '-'}")
+        for sc in soup.find_all("script"):
+            txt = sc.string or ""
+            for m_ in re.finditer(r".{0,160}(FrontEnd|service=|page=).{0,200}", txt):
+                print(f"  SCRIPT: {m_.group(0)[:360]}")
+        for f in soup.find_all("form"):
+            print(f"  FORM {f.get('id')} action={f.get('action')} method={f.get('method')}: "
+                  + str([(i.get('name'), (i.get('value') or '')[:40]) for i in f.find_all('input')])[:800])
     forms = soup.find_all("form")
     if forms:
         print(f"  forms     : {[(f.get('id'), f.get('action')) for f in forms[:5]]}")
