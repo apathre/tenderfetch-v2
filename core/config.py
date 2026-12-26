@@ -355,5 +355,16 @@ SOURCES = [
         "sheet_tab": "TendersData_RECPDCL",
         "enabled":   True,
     },
+    # CPPP ePublishing module — central orgs that publish on CPPP without
+    # GePNIC e-procurement. Still the old public pages (no captcha) after
+    # NIC moved the GePNIC front ends to the nggepnic app in Dec 2026.
+    {
+        "key":       "CPPP_EPUB",
+        "name":      "CPPP ePublishing",
+        "base_url":  "https://eprocure.gov.in/epublish/app",
+        "scraper":   "scrapers.cppp_scraper.CPPPScraper",
+        "sheet_tab": "TendersData_CPPP_EPUB",
+        "enabled":   True,
+    },
     # PowerGrid: added above as POWERGRID, reading only its last-7-days view.
 ]

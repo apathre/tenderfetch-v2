@@ -58,6 +58,7 @@ CRON_TO_KEY = {
     "30 12 * * *":"THDC",
     "0 13 * * *": "PFCCL",
     "30 13 * * *": "RECPDCL",
+    "0 14 * * *":  "CPPP_EPUB",
 }
 
 

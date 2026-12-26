@@ -30,6 +30,7 @@ on:
     - cron: "30 12 * * *"   # THDC        – 6:00 PM IST
     - cron: "0 13 * * *"    # PFCCL       – 6:30 PM IST
     - cron: "30 13 * * *"   # RECPDCL     – 7:00 PM IST
+    - cron: "0 14 * * *"    # CPPP_EPUB   – 7:30 PM IST
   workflow_dispatch:
     inputs:
       source:
@@ -65,6 +66,7 @@ on:
           - THDC
           - PFCCL
           - RECPDCL
+          - CPPP_EPUB
 
 jobs:
   resolve:
