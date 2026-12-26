@@ -16,7 +16,7 @@ class GeMScraper(BaseScraper):
         # TODO: GeM uses /api/v2/bids  – JSON API, not HTML tables
         raise NotImplementedError("GeMScraper.fetch_org_list not yet implemented")
 
-    def fetch_tender_list(self, org_url: str) -> list[dict]:
+    def fetch_tender_list_incremental(self, org_url: str, known_ids: set[str]):
         raise NotImplementedError
 
     def fetch_tender_detail(self, detail_url: str) -> dict:

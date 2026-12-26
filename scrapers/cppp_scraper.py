@@ -37,11 +37,37 @@ class CPPPScraper(BaseScraper):
 
     # ── fetch_org_list ───────────────────────────────────────────────────────
 
+    def _session_expired(self) -> bool:
+        src = self.driver.page_source
+        return "exceptionBox" in src and "session" in src.lower() and "expired" in src.lower()
+
     def fetch_org_list(self) -> list[dict]:
         url = self.base_url + "?page=FrontEndTendersByOrganisation&service=page"
         print(f"[{self.name}] Loading org list → {url}")
         self.driver.get(url)
         time.sleep(T_ORG_LIST)
+
+        # NIC portals now answer a deep link opened without a session with
+        # "Your session in the client area has expired". Open the portal's
+        # home page first to get a session, then follow its own
+        # "Tenders by Organisation" link (falling back to the direct URL).
+        if self._session_expired():
+            print(f"[{self.name}] no session yet — opening the home page first")
+            self.driver.get(self.base_url)
+            time.sleep(T_ORG_LIST)
+            link = None
+            try:
+                link = self.driver.find_element(
+                    By.XPATH, "//a[contains(@href,'FrontEndTendersByOrganisation')]")
+            except Exception:
+                pass
+            if link is not None:
+                self.driver.execute_script("arguments[0].click();", link)
+            else:
+                self.driver.get(url)
+            time.sleep(T_ORG_LIST)
+            if self._session_expired():
+                print(f"[{self.name}] still 'session expired' after visiting the home page")
         self.page_has_captcha()
 
         soup = BeautifulSoup(self.driver.page_source, "html.parser")
