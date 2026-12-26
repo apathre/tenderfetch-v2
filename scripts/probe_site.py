@@ -88,6 +88,15 @@ def probe(driver, url):
         shown += 1
         if shown >= 45:
             break
+    # elements naming a menu entry we may need to click (NIC menus)
+    for word in ("Organisation", "Organization", "Closing Date"):
+        hits = [el for el in soup.find_all(string=re.compile(word)) if el.parent is not None][:4]
+        for h in hits:
+            el = h.parent
+            for _ in range(2):
+                if el.parent is not None and el.name not in ("a", "button", "li"):
+                    el = el.parent
+            print(f"  menu '{word}': {str(el)[:500]}")
     forms = soup.find_all("form")
     if forms:
         print(f"  forms     : {[(f.get('id'), f.get('action')) for f in forms[:5]]}")
