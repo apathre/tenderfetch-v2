@@ -104,6 +104,7 @@ class NicOrgwiseScraper(BaseScraper):
         self._opened = False
         self._orgs_with_tenders = 0
         self._last_error = ""
+        self._unreachable = ""   # set once, so the other orgs fail at once
 
     # ── plumbing ─────────────────────────────────────────────────────────────
 
@@ -115,7 +116,14 @@ class NicOrgwiseScraper(BaseScraper):
         if not self._opened:
             self.driver.set_page_load_timeout(90)
             self.driver.set_script_timeout(90)
-            self.driver.get(self._org_url(self.source["orgs"][0]))
+            if self._unreachable:
+                raise RuntimeError(self._unreachable)
+            try:
+                self.driver.get(self._org_url(self.source["orgs"][0]))
+            except Exception as e:
+                self._unreachable = (f"cannot connect to {self.base_url} from this server "
+                                     f"({str(e).splitlines()[0][:90]})")
+                raise RuntimeError(self._unreachable)
             time.sleep(8)
             self._opened = True
         time.sleep(REQUEST_GAP)
@@ -181,6 +189,8 @@ class NicOrgwiseScraper(BaseScraper):
 
     def scrape(self, max_orgs=None, max_per_org=None) -> int:
         written = super().scrape(max_orgs=max_orgs, max_per_org=max_per_org)
+        if self._unreachable:
+            raise RuntimeError(f"[{self.name}] {self._unreachable}")
         if not self._orgs_with_tenders:
             raise RuntimeError(
                 f"[{self.name}] no organisation returned any tender — portal down, "

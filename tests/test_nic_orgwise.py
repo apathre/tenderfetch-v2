@@ -59,6 +59,17 @@ def test_empty_org_and_captcha():
     else: raise AssertionError("captcha must stop the run")
 
 
+def test_unreachable_fails_fast():
+    d = Driver(5); tries = []
+    def down(u): tries.append(u); raise RuntimeError("timeout")
+    d.get = down; s = make(d)
+    for _ in range(3):
+        try: s.fetch_tender_list_incremental(s.fetch_org_list()[0]["org_url"], set())
+        except RuntimeError as e: assert "cannot connect" in str(e)
+        else: raise AssertionError
+    assert len(tries) == 1
+
+
 def test_config():
     for s in SOURCES:
         if s["scraper"].endswith("NicOrgwiseScraper"):
