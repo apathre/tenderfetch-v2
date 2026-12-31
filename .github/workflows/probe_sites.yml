@@ -41,4 +41,4 @@ jobs:
         env:
           URLS: ${{ inputs.urls }}
         run: |
-          if [ "${URLS#nic:}" != "$URLS" ]; then python scripts/nic_debug.py "${URLS#nic:}"; else python scripts/probe_site.py $URLS; fi
+          if [ "${URLS#nic:}" != "$URLS" ]; then python scripts/nic_debug.py ${URLS#nic:}; else python scripts/probe_site.py $URLS; fi
