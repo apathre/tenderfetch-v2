@@ -130,6 +130,7 @@ jobs:
           python tests/test_sector_filter.py
           python tests/test_config_sync.py
           python tests/test_psu_parsers.py
+          python tests/test_nic_orgwise.py
 
       - name: Write sheets.json from secret
         env:
