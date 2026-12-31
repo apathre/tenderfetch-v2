@@ -223,12 +223,7 @@ SOURCES = [
         "sheet_tab": "TendersData_Kerala",
         "enabled":  False,
         "orgs": [
-            "Kerala State Electricity Board Ltd",
             "Kerala State Electricity Board",
-            "KSEB Ltd",
-            "KSEBL",
-            "Kerala State Electricity Board Ltd.",
-            "ANERT",
             "Transformers and Electricals Kerala Ltd.",
             "United Electrical Industries Ltd",
         ],
