@@ -30,17 +30,16 @@ def show(tag):
         if not any(k in e["u"] for k in SKIP):
             print("  XHR", json.dumps(e)[:2300])
 try:
-    d.get(f"{host}/nggepnic/#/"); time.sleep(10); show("home")
-    app = next((x for x in d.execute_script("return [...document.scripts].map(s=>s.src)") if "/app." in x), None)
-    if app:
-        js = d.execute_script("const r=new XMLHttpRequest();r.open('GET',arguments[0],false);r.send();return r.responseText;", app)
-        print("ROUTES", sorted(set(re.findall(r'path:"([^"]+)"', js)))[:150])
-    for r in sys.argv[2:]:
-        d.get("about:blank"); d.get(f"{host}/nggepnic/#/{r}"); time.sleep(10); show(r)
-    for u in ("https://eprocure.gov.in/cppp/", "https://eprocure.gov.in/cppp/latestactivetendersnew/cpppdata"):
-        d.get(u); time.sleep(8); show(u)
+    for u in sys.argv[2:]:
+        d.get("about:blank"); d.get(u); time.sleep(14); show(u)
         s = BeautifulSoup(d.page_source, "html.parser")
-        print("  LINKS", [(a.get_text(" ", strip=True)[:40], a["href"][:110]) for a in s.find_all("a", href=True)
-                          if re.search(r"tender|rss|feed|bid|xml", a["href"] + a.get_text(), re.I)][:40])
+        print("  CAPTCHA IMG", [str(x)[:120] for x in s.find_all(["img", "canvas", "input"]) if "captcha" in str(x).lower()][:4])
+        print("  INPUTS", [(x.get("id"), x.get("placeholder"), x.get("type")) for x in s.find_all(["input", "select"])][:15])
+        print("  TAIL", s.get_text(" ", strip=True)[900:2200])
+        # the page's own first row link: open it the way a visitor would
+        els = d.find_elements("css selector", "table tbody tr a, table tbody tr button, table tbody tr .cursor-pointer")
+        print("  row links", len(els), [e.text[:50] for e in els[:5]])
+        if els:
+            d.execute_script("window.__log=[]; arguments[0].click();", els[0]); time.sleep(10); show("after first row click")
 finally:
     d.quit()
