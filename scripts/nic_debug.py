@@ -12,7 +12,7 @@ const _o = XMLHttpRequest.prototype.open, _s = XMLHttpRequest.prototype.send;
 XMLHttpRequest.prototype.open = function(m, u){ this.__m = m; this.__u = u; return _o.apply(this, arguments); };
 XMLHttpRequest.prototype.send = function(b){ const x = this; x.addEventListener('load', function(){
   let r=''; try { r = x.responseText; } catch(e) {}
-  window.__log.push({m:x.__m, u:x.__u, body:(b||'').toString().slice(0,600), status:x.status, len:r.length, resp:r.slice(0,1500)}); });
+  window.__log.push({m:x.__m, u:x.__u, body:(b||'').toString().slice(0,600), status:x.status, len:r.length, resp:r.slice(0,12000)}); });
   return _s.apply(this, arguments); };
 """
 host = sys.argv[1].rstrip("/")
@@ -48,7 +48,7 @@ try:
                 d.execute_script("window.__log=[]; (arguments[0].click ? arguments[0] : arguments[0].parentElement).click();", els[0]); time.sleep(9)
                 b = d.find_element("tag name", "body").text
                 print("  DETAIL url", d.current_url, "captcha", "captcha" in b.lower(), b[250:1500].replace("\n", " / "))
-                for e in d.execute_script("return window.__log || [];"): print("  DXHR", json.dumps(e)[:2600])
+                for e in d.execute_script("return window.__log || [];"): print("  DXHR", json.dumps(e)[:9000])
         except Exception as e: print("ORG", item, "ERR", str(e)[:150])
 finally:
     d.quit()
